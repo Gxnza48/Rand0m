@@ -1,7 +1,19 @@
 import { motion } from "framer-motion"
 import { DocsLayout } from "../components/layout/DocsLayout"
 import { Link } from "react-router-dom"
-import { sv, sa } from "../lib/docVariants"
+
+const fadeIn = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5, delay, ease: "easeOut" as const },
+})
+
+const fadeInView = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.5, delay, ease: "easeOut" as const },
+})
 
 const platforms = [
   {
@@ -41,8 +53,9 @@ export function Community() {
   return (
     <DocsLayout activeTab="account">
       <main className="mt-16 flex-1">
+
         {/* Hero */}
-        <motion.section custom={0} variants={section} initial="hidden" animate="visible" className="py-24 text-center px-6 relative overflow-hidden">
+        <motion.section {...fadeIn(0)} className="py-24 text-center px-6 relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(204,151,255,0.05)_0%,transparent_70%)] pointer-events-none"></div>
           <p className="font-label text-[10px] uppercase tracking-[0.4em] text-primary mb-6">— The Kinetic Ether —</p>
           <h1 className="font-headline text-5xl md:text-7xl font-black tracking-tighter leading-tight mb-6">
@@ -54,7 +67,8 @@ export function Community() {
             Connect with developers, creators, and enthusiasts building the future of algorithmic probability.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <a href="https://discord.com" target="_blank" rel="noreferrer" className="px-8 py-4 bg-gradient-to-r from-[#cc97ff] to-[#699cff] text-on-primary-fixed font-bold rounded-xl hover:brightness-110 active:scale-95 transition-all shadow-[0_0_20px_rgba(204,151,255,0.3)]">
+            <a href="https://discord.com" target="_blank" rel="noreferrer"
+              className="px-8 py-4 bg-gradient-to-r from-[#cc97ff] to-[#699cff] text-on-primary-fixed font-bold rounded-xl hover:brightness-110 active:scale-95 transition-all shadow-[0_0_20px_rgba(204,151,255,0.3)]">
               Enter the Forum
             </a>
             <Link to="/docs" className="px-8 py-4 bg-surface-container border border-outline-variant/20 font-bold rounded-xl hover:bg-surface-bright transition-all">
@@ -64,10 +78,11 @@ export function Community() {
         </motion.section>
 
         {/* Platform Cards */}
-        <motion.section custom={1} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-5xl mx-auto px-6 pb-20">
+        <motion.section {...fadeInView(0)} className="max-w-5xl mx-auto px-6 pb-20">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {platforms.map((p, i) => (
-              <a key={i} href={p.href} target="_blank" rel="noreferrer" className={`group p-8 bg-surface-container rounded-xl border border-outline-variant/10 hover:border-${p.color}/30 hover:-translate-y-1 transition-all`}>
+              <a key={i} href={p.href} target="_blank" rel="noreferrer"
+                className={`group p-8 bg-surface-container rounded-xl border border-outline-variant/10 hover:border-${p.color}/30 hover:-translate-y-1 transition-all`}>
                 <div className="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center mb-5">{p.icon}</div>
                 <h3 className="font-headline text-xl font-bold mb-2">{p.title}</h3>
                 <p className="text-on-surface-variant text-sm mb-6 leading-relaxed">{p.desc}</p>
@@ -80,7 +95,7 @@ export function Community() {
         </motion.section>
 
         {/* Developer Showcase */}
-        <motion.section custom={2} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-5xl mx-auto px-6 pb-24">
+        <motion.section {...fadeInView(0)} className="max-w-5xl mx-auto px-6 pb-24">
           <div className="flex items-center justify-between mb-8">
             <div>
               <p className="font-label text-[10px] uppercase tracking-widest text-primary mb-1">BUILT WITH RAND0M</p>
@@ -92,7 +107,8 @@ export function Community() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {showcase.map((project, i) => (
-              <div key={i} className="group bg-surface-container rounded-xl border border-outline-variant/10 overflow-hidden hover:border-primary/30 hover:-translate-y-1 transition-all cursor-pointer">
+              <motion.div key={i} {...fadeInView(i * 0.1)}
+                className="group bg-surface-container rounded-xl border border-outline-variant/10 overflow-hidden hover:border-primary/30 hover:-translate-y-1 transition-all cursor-pointer">
                 <div className="relative h-40 overflow-hidden">
                   <img src={project.img} alt={project.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-60" />
                   <div className="absolute inset-0 bg-gradient-to-t from-surface-container to-transparent"></div>
@@ -106,13 +122,13 @@ export function Community() {
                     ))}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </motion.section>
 
         {/* Community Guidelines */}
-        <motion.section custom={3} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true }} className="pb-24 px-6">
+        <motion.section {...fadeInView(0)} className="pb-24 px-6">
           <div className="max-w-3xl mx-auto bg-surface-container rounded-2xl p-10 md:p-14 border border-outline-variant/10">
             <h2 className="font-headline text-3xl font-extrabold text-center mb-3">Community Guidelines</h2>
             <p className="text-on-surface-variant text-center text-sm mb-10">We foster an environment of creative exploration and technical excellence.</p>
@@ -131,6 +147,7 @@ export function Community() {
             </div>
           </div>
         </motion.section>
+
       </main>
     </DocsLayout>
   )

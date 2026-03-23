@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
 
 export function Developers() {
   const [activeTab, setActiveTab] = useState('react')
@@ -64,12 +65,12 @@ watchEffect(() => {
             True entropy delivered via high-performance endpoints. Designed for developers who demand mathematical precision and sub-millisecond latency.
           </p>
           <div className="flex flex-wrap gap-4 pt-4">
-            <button className="kinetic-gradient px-8 py-4 rounded font-headline font-bold text-on-primary-fixed hover:-translate-y-1 active:scale-95 transition-transform">
+            <Link to="/docs" className="kinetic-gradient px-8 py-4 rounded font-headline font-bold text-on-primary-fixed hover:-translate-y-1 active:scale-95 transition-transform flex items-center justify-center">
               View API Docs
-            </button>
-            <button className="bg-surface-container-highest px-8 py-4 rounded font-headline font-bold border border-outline-variant/30 hover:bg-surface-bright transition-colors hover:-translate-y-1 active:scale-95">
+            </Link>
+            <Link to="/docs#authentication" className="bg-surface-container-highest px-8 py-4 rounded font-headline font-bold border border-outline-variant/30 hover:bg-surface-bright transition-colors hover:-translate-y-1 active:scale-95 flex items-center justify-center">
               Get API Key
-            </button>
+            </Link>
           </div>
         </div>
 

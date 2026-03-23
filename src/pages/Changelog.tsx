@@ -1,7 +1,19 @@
 import { motion } from "framer-motion"
 import { DocsLayout } from "../components/layout/DocsLayout"
 import { useState } from "react"
-import { sv, sa } from "../lib/docVariants"
+
+const fadeIn = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5, delay, ease: "easeOut" as const },
+})
+
+const fadeInView = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.5, delay, ease: "easeOut" as const },
+})
 
 const releases = [
   {
@@ -40,8 +52,9 @@ export function Changelog() {
   return (
     <DocsLayout activeTab="docs">
       <main className="mt-16 flex-1 pb-4">
+
         {/* Hero */}
-        <motion.section custom={0} variants={section} initial="hidden" animate="visible" className="py-20 text-center px-6">
+        <motion.section {...fadeIn(0)} className="py-20 text-center px-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-8">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
             <span className="font-label text-[10px] uppercase tracking-widest text-primary">● CURRENT RELEASE · v2.4.0</span>
@@ -60,7 +73,8 @@ export function Changelog() {
             <div className="absolute left-1/2 md:left-[180px] top-0 bottom-0 w-px bg-gradient-to-b from-primary/40 via-secondary/20 to-transparent -translate-x-1/2 md:translate-x-0 pointer-events-none"></div>
             <div className="space-y-20">
               {releases.map((release, i) => (
-                <motion.div key={i} custom={i + 1} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }} className="relative flex flex-col md:flex-row gap-6 md:gap-12">
+                <motion.div key={i} {...fadeInView(i * 0.1)}
+                  className="relative flex flex-col md:flex-row gap-6 md:gap-12">
                   <div className="md:w-[180px] md:text-right flex-shrink-0 pt-1">
                     <p className="font-label text-[10px] text-on-surface-variant uppercase tracking-widest mb-1">{release.date}</p>
                     <p className="font-headline text-2xl font-black text-on-surface">{release.version}</p>
@@ -98,7 +112,7 @@ export function Changelog() {
         </section>
 
         {/* Subscribe */}
-        <motion.section custom={4} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-2xl mx-auto px-6 pb-24">
+        <motion.section {...fadeInView(0)} className="max-w-2xl mx-auto px-6 pb-24">
           <div className="bg-surface-container rounded-2xl p-12 text-center border border-outline-variant/10 shadow-[inset_0_0_60px_rgba(204,151,255,0.03)]">
             <span className="material-symbols-outlined text-primary text-4xl mb-6 block">mail</span>
             <h2 className="font-headline text-3xl font-extrabold mb-3">Stay Updated</h2>
@@ -118,6 +132,7 @@ export function Changelog() {
             <p className="font-label text-[10px] text-on-surface-variant/50 mt-4 uppercase tracking-widest">Join 10k+ developers signed up to the kinetic ether.</p>
           </div>
         </motion.section>
+
       </main>
     </DocsLayout>
   )
