@@ -1,57 +1,75 @@
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { DocsLayout } from "../components/layout/DocsLayout"
-
-const section = {
-  hidden: { opacity: 0, y: 28 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] },
-  }),
-}
+import { sv } from "../lib/docVariants"
 
 export function Docs() {
   return (
     <DocsLayout activeTab="docs">
       {/* Sidebar */}
-      <aside className="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 bg-[#131313] hidden md:flex flex-col p-4 gap-2 overflow-y-auto z-40 border-r border-[#262626]/20">
-        <div className="mb-6 px-4">
-          <h3 className="font-label uppercase tracking-widest text-[11px] text-[#cc97ff]">Documentation</h3>
-          <p className="font-label text-[10px] text-[#adaaaa]">v2.4.0-stable</p>
+      <aside className="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 bg-[#0d0d0d] hidden md:flex flex-col p-5 gap-2 overflow-y-auto z-40 border-r border-white/5">
+        <div className="mb-5 px-2">
+          <h3 className="font-label uppercase tracking-[0.25em] text-[10px] text-primary mb-0.5">Documentation</h3>
+          <p className="font-label text-[10px] text-on-surface-variant/50">v2.4.0-stable</p>
         </div>
-        <div className="space-y-1">
+
+        <div className="space-y-0.5">
+          <p className="font-label uppercase tracking-widest text-[9px] text-on-surface-variant/40 px-3 mb-1 mt-3">Getting Started</p>
           {[
-            { icon: "rocket_launch", label: "Getting Started", href: "#getting-started" },
-            { icon: "code", label: "API Reference", href: "#api-reference" },
-            { icon: "terminal", label: "SDKs", href: "#" },
-            { icon: "menu_book", label: "Guides", href: "#" },
+            { icon: "rocket_launch", label: "Introduction", href: "#getting-started", active: true },
+            { icon: "code_blocks", label: "Quick Start", href: "#" },
+            { icon: "lock", label: "Authentication", href: "#authentication" },
           ].map((item) => (
-            <a key={item.label} href={item.href} className="flex items-center gap-3 px-4 py-3 text-[#adaaaa] hover:bg-[#1a1919]/50 hover:text-[#cc97ff] rounded-2xl transition-all font-label uppercase tracking-widest text-[11px]">
-              <span className="material-symbols-outlined text-base">{item.icon}</span>
+            <a key={item.label} href={item.href}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-xs font-medium ${item.active
+                ? 'bg-primary/10 text-primary border border-primary/15 shadow-[0_0_15px_rgba(204,151,255,0.08)]'
+                : 'text-on-surface-variant/70 hover:text-on-surface hover:bg-white/5'
+              }`}>
+              <span className={`material-symbols-outlined text-base ${item.active ? 'text-primary' : 'text-on-surface-variant/40'}`}>{item.icon}</span>
               {item.label}
             </a>
           ))}
-        </div>
-        <div className="mt-8 mb-2 px-4">
-          <h3 className="font-label uppercase tracking-widest text-[11px] text-on-surface-variant">Core API</h3>
-        </div>
-        <div className="space-y-1">
-          {["Number Generator", "Shuffle Logic", "Dice Rolls"].map((label) => (
-            <a key={label} className="px-4 py-2 text-[#adaaaa] hover:text-[#cc97ff] block text-xs font-medium transition-colors" href="#">{label}</a>
+
+          <p className="font-label uppercase tracking-widest text-[9px] text-on-surface-variant/40 px-3 mb-1 mt-5">Reference</p>
+          {[
+            { icon: "code", label: "API Reference", href: "#api-reference" },
+            { icon: "terminal", label: "SDKs & Libraries", href: "#" },
+            { icon: "menu_book", label: "Guides", href: "#" },
+            { icon: "schema", label: "Webhooks", href: "#" },
+          ].map((item) => (
+            <a key={item.label} href={item.href}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-xs font-medium text-on-surface-variant/70 hover:text-on-surface hover:bg-white/5">
+              <span className="material-symbols-outlined text-base text-on-surface-variant/40">{item.icon}</span>
+              {item.label}
+            </a>
+          ))}
+
+          <p className="font-label uppercase tracking-widest text-[9px] text-on-surface-variant/40 px-3 mb-1 mt-5">Core API</p>
+          {["Number Generator", "Shuffle Logic", "Dice Rolls", "Name Picker", "Wheel Spin"].map((label) => (
+            <a key={label} href="#"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg transition-all text-[11px] font-medium text-on-surface-variant/60 hover:text-on-surface hover:bg-white/5 group">
+              <span className="w-1 h-1 rounded-full bg-on-surface-variant/30 group-hover:bg-primary transition-colors flex-shrink-0 ml-1"></span>
+              {label}
+            </a>
           ))}
         </div>
-        <div className="mt-auto pt-6 space-y-1 border-t border-outline-variant/10">
-          <a href="#" className="flex items-center gap-3 px-4 py-3 text-[#adaaaa] hover:bg-[#1a1919]/50 rounded-2xl transition-all font-label uppercase tracking-widest text-[11px]">
-            <span className="material-symbols-outlined text-base">help_outline</span>Support
-          </a>
-          <a href="#" className="flex items-center gap-3 px-4 py-3 text-[#adaaaa] hover:bg-[#1a1919]/50 rounded-2xl transition-all font-label uppercase tracking-widest text-[11px]">
-            <span className="material-symbols-outlined text-base">chat_bubble_outline</span>Feedback
-          </a>
-          <div className="mt-4 px-2">
-            <Link to="/pricing" className="w-full flex items-center justify-center py-3 bg-surface-container-highest text-[#cc97ff] rounded-2xl font-label text-[10px] tracking-widest uppercase border border-primary/20 hover:bg-primary/5 transition-all">
+
+        <div className="mt-auto pt-5 space-y-0.5 border-t border-white/5">
+          {[
+            { icon: "help_outline", label: "Support" },
+            { icon: "chat_bubble_outline", label: "Feedback" },
+          ].map((item) => (
+            <a key={item.label} href="#"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-xs font-medium text-on-surface-variant/60 hover:text-on-surface hover:bg-white/5">
+              <span className="material-symbols-outlined text-base text-on-surface-variant/40">{item.icon}</span>
+              {item.label}
+            </a>
+          ))}
+          <div className="mt-3 px-1">
+            <a href="/pricing" className="w-full flex items-center justify-center py-2.5 bg-primary/5 text-primary rounded-lg font-label text-[10px] tracking-widest uppercase border border-primary/15 hover:bg-primary/10 transition-all">
+              <span className="material-symbols-outlined text-sm mr-2">vpn_key</span>
               Request API Key
-            </Link>
+            </a>
           </div>
         </div>
       </aside>
@@ -61,7 +79,7 @@ export function Docs() {
         <div className="max-w-4xl mx-auto space-y-20">
 
           {/* Hero */}
-          <motion.header custom={0} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={section} className="space-y-4 pt-8 md:pt-0">
+          <motion.header {...sv(0)} className="space-y-4 pt-8 md:pt-0">
             <h1 className="font-headline text-5xl md:text-6xl font-extrabold tracking-tighter text-on-surface">Documentation</h1>
             <p className="text-xl text-on-surface-variant max-w-2xl leading-relaxed">
               Learn how to integrate the <span className="text-secondary font-semibold">Kinetic Ether</span> into your applications with our comprehensive guides and API references.
@@ -69,7 +87,7 @@ export function Docs() {
           </motion.header>
 
           {/* Getting Started */}
-          <motion.section custom={1} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={section} className="space-y-8" id="getting-started">
+          <motion.section {...sv(1)} className="space-y-8" id="getting-started">
             <h2 className="font-headline text-3xl font-bold tracking-tight text-on-surface flex items-center gap-3">
               <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-label">01</span>
               Getting Started
@@ -93,7 +111,7 @@ export function Docs() {
           </motion.section>
 
           {/* Authentication */}
-          <motion.section custom={2} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={section} className="space-y-6" id="authentication">
+          <motion.section {...sv(2)} className="space-y-6" id="authentication">
             <h2 className="font-headline text-3xl font-bold tracking-tight text-on-surface flex items-center gap-3">
               <span className="w-8 h-8 rounded-full bg-secondary/10 text-secondary flex items-center justify-center text-sm font-label">02</span>
               Authentication
@@ -125,7 +143,7 @@ export function Docs() {
           </motion.section>
 
           {/* API Reference */}
-          <motion.section custom={3} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={section} className="space-y-8" id="api-reference">
+          <motion.section {...sv(3)} className="space-y-8" id="api-reference">
             <div className="space-y-2">
               <h2 className="font-headline text-3xl font-bold tracking-tight text-on-surface">API Reference</h2>
               <p className="text-on-surface-variant">Common query parameters for the global entropy endpoint.</p>
@@ -160,7 +178,7 @@ export function Docs() {
           </motion.section>
 
           {/* Next Steps */}
-          <motion.section custom={4} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={section} className="space-y-8 pb-24" id="next-steps">
+          <motion.section {...sv(4)} className="space-y-8 pb-24" id="next-steps">
             <h2 className="font-headline text-3xl font-bold tracking-tight text-on-surface">Next Steps</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
               <div className="group p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:bg-surface-container-high hover:-translate-y-1 transition-all duration-300">

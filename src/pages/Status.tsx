@@ -1,14 +1,7 @@
 import { motion } from "framer-motion"
 import { DocsLayout } from "../components/layout/DocsLayout"
-import { useState, useEffect } from "react"
-
-const section = {
-  hidden: { opacity: 0, y: 28 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { duration: 0.5, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] },
-  }),
-}
+import { useState, useEffect, useRef } from "react"
+import { sv, sa, sectionVariant } from "../lib/docVariants"
 
 function generateBars(uptime: number): boolean[] {
   const total = 42
@@ -18,6 +11,72 @@ function generateBars(uptime: number): boolean[] {
   while (positions.size < downCount) positions.add(Math.floor(Math.random() * total))
   positions.forEach((i) => (bars[i] = false))
   return bars
+}
+
+interface AnimatedBarProps {
+  up: boolean
+  delay: number
+}
+
+function AnimatedBar({ up, delay }: AnimatedBarProps) {
+  return (
+    <motion.div
+      initial={{ scaleY: 0, opacity: 0 }}
+      animate={{ scaleY: 1, opacity: 1 }}
+      transition={{ duration: 0.25, delay, ease: "easeOut" }}
+      style={{ originY: 1 }}
+      title={up ? "Operational" : "Incident"}
+      className={`h-7 flex-1 rounded-sm transition-colors ${up ? 'bg-green-500/70 hover:bg-green-400' : 'bg-red-500/60 hover:bg-red-400'}`}
+    />
+  )
+}
+
+interface AnimatedUptimeLabelProps {
+  value: number
+}
+
+function AnimatedUptimeLabel({ value }: AnimatedUptimeLabelProps) {
+  const [displayed, setDisplayed] = useState(0)
+  const frameRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    const start = performance.now()
+    const duration = 1200
+    const animate = (now: number) => {
+      const t = Math.min((now - start) / duration, 1)
+      const eased = 1 - Math.pow(1 - t, 3)
+      setDisplayed(parseFloat((eased * value).toFixed(2)))
+      if (t < 1) frameRef.current = requestAnimationFrame(animate)
+    }
+    frameRef.current = requestAnimationFrame(animate)
+    return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current) }
+  }, [value])
+
+  return <span>{displayed}%</span>
+}
+
+interface StatCounterProps {
+  end: number
+  suffix?: string
+  decimals?: number
+}
+
+function StatCounter({ end, suffix = "", decimals = 0 }: StatCounterProps) {
+  const [val, setVal] = useState(0)
+  const frameRef = useRef<number | null>(null)
+  useEffect(() => {
+    const start = performance.now()
+    const duration = 1400
+    const animate = (now: number) => {
+      const t = Math.min((now - start) / duration, 1)
+      const eased = 1 - Math.pow(1 - t, 3)
+      setVal(parseFloat((eased * end).toFixed(decimals)))
+      if (t < 1) frameRef.current = requestAnimationFrame(animate)
+    }
+    frameRef.current = requestAnimationFrame(animate)
+    return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current) }
+  }, [end, decimals])
+  return <>{decimals === 0 ? Math.floor(val) : val}{suffix}</>
 }
 
 const services = [
@@ -79,17 +138,29 @@ export function Status() {
         <motion.div custom={1} variants={section} initial="hidden" animate="visible" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
           <div className="bg-surface-container rounded-xl p-6 border border-outline-variant/10">
             <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">Avg. Latency</p>
-            <p className="font-headline text-4xl font-black text-primary">{latency}<span className="text-lg text-on-surface-variant font-normal ml-1">ms</span></p>
-            <p className="font-label text-[10px] text-green-400 mt-1">↓ 2ms</p>
+            <motion.p
+              key={latency}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="font-headline text-4xl font-black text-primary"
+            >
+              {latency}<span className="text-lg text-on-surface-variant font-normal ml-1">ms</span>
+            </motion.p>
+            <p className="font-label text-[10px] text-green-400 mt-1">↓ 2ms from baseline</p>
           </div>
           <div className="bg-surface-container rounded-xl p-6 border border-outline-variant/10">
             <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">Global Uptime</p>
-            <p className="font-headline text-4xl font-black text-secondary">99.99<span className="text-lg text-on-surface-variant font-normal ml-0.5">%</span></p>
+            <p className="font-headline text-4xl font-black text-secondary">
+              <StatCounter end={99.99} suffix="%" decimals={2} />
+            </p>
             <p className="font-label text-[10px] text-on-surface-variant mt-1">Last 30d</p>
           </div>
           <div className="bg-surface-container rounded-xl p-6 border border-outline-variant/10">
             <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">Requests/sec</p>
-            <p className="font-headline text-4xl font-black text-tertiary">42.8<span className="text-lg text-on-surface-variant font-normal ml-1">k</span></p>
+            <p className="font-headline text-4xl font-black text-tertiary">
+              <StatCounter end={42800} suffix="" decimals={0} />
+            </p>
             <p className="font-label text-[10px] text-on-surface-variant mt-1">↑ Live Peak</p>
           </div>
         </motion.div>
@@ -100,31 +171,61 @@ export function Status() {
             <h2 className="font-headline text-xl font-bold">Active Services</h2>
             <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">90 Day Historical View</span>
           </div>
-          <div className="space-y-3">
-            {services.map((service, i) => (
-              <div key={i} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 bg-surface-container rounded-xl border border-outline-variant/10 gap-4">
+          <div className="space-y-4">
+            {services.map((service, si) => (
+              <motion.div
+                key={si}
+                custom={si + 2}
+                variants={section}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 bg-surface-container rounded-xl border border-outline-variant/10 gap-4"
+              >
                 <div className="min-w-[140px]">
                   <p className="font-bold text-sm text-white">{service.name}</p>
                   <p className="font-label text-[10px] text-green-400 mt-0.5">Operational</p>
                 </div>
-                <div className="flex gap-0.5 flex-1 max-w-sm">
+                <div className="flex gap-0.5 flex-1 max-w-sm items-end">
                   {service.bars.map((up, j) => (
-                    <div key={j} title={up ? "Operational" : "Incident"}
-                      className={`h-7 flex-1 rounded-sm transition-colors ${up ? 'bg-green-500/70 hover:bg-green-400' : 'bg-red-500/60 hover:bg-red-400'}`}></div>
+                    <AnimatedBar key={j} up={up} delay={0.3 + j * 0.012} />
                   ))}
                 </div>
-                <span className="font-label text-sm font-bold text-on-surface-variant min-w-[50px] text-right">{service.uptime}%</span>
-              </div>
+                <span className="font-label text-sm font-bold text-on-surface-variant min-w-[58px] text-right">
+                  <AnimatedUptimeLabel value={service.uptime} />
+                </span>
+              </motion.div>
             ))}
           </div>
         </motion.div>
 
+        {/* Overall uptime progress bar */}
+        <motion.div custom={6} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true }} className="mb-12 bg-surface-container rounded-xl border border-outline-variant/10 p-6">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-bold text-sm">Overall System Health</h3>
+            <span className="font-label text-[10px] text-green-400 uppercase tracking-widest">99.96% AVERAGE</span>
+          </div>
+          <div className="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              whileInView={{ width: "99.96%" }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+              className="h-full rounded-full bg-gradient-to-r from-green-500 to-green-400"
+            />
+          </div>
+          <div className="flex justify-between mt-2">
+            <span className="font-label text-[10px] text-on-surface-variant">0%</span>
+            <span className="font-label text-[10px] text-on-surface-variant">100%</span>
+          </div>
+        </motion.div>
+
         {/* Incident History */}
-        <motion.div custom={3} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true }} className="pb-24">
+        <motion.div custom={7} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true }} className="pb-24">
           <h2 className="font-headline text-xl font-bold mb-6">Incident History</h2>
           <div className="space-y-6">
             {incidents.map((inc, i) => (
-              <div key={i} className="flex gap-4">
+              <motion.div key={i} custom={i + 7} variants={section} initial="hidden" whileInView="visible" viewport={{ once: true }} className="flex gap-4">
                 <div className="flex flex-col items-center pt-1 flex-shrink-0">
                   <div className={`w-3 h-3 rounded-full flex-shrink-0 ${severityColor[inc.severity]} shadow-[0_0_8px_rgba(0,0,0,0.4)]`}></div>
                   {i < incidents.length - 1 && <div className="w-px flex-1 bg-outline-variant/20 mt-2"></div>}
@@ -140,7 +241,7 @@ export function Status() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </motion.div>

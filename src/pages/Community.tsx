@@ -1,14 +1,7 @@
 import { motion } from "framer-motion"
 import { DocsLayout } from "../components/layout/DocsLayout"
 import { Link } from "react-router-dom"
-
-const section = {
-  hidden: { opacity: 0, y: 28 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] },
-  }),
-}
+import { sv, sa } from "../lib/docVariants"
 
 const platforms = [
   {
